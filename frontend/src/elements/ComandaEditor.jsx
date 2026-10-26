@@ -1,0 +1,112 @@
+import { useState } from "react";
+import { calcularTotais, itensPendentes, totalItem } from "../utils/comanda.js";
+import { formatarValor } from "../utils/formatters.js";
+import { ItemModal } from "./ItemModal.jsx";
+
+export const ComandaEditor = ({
+    comanda,
+    onAdicionarItem,
+    onRemoverItem,
+    onEnviarCozinha,
+    onEncerrarConta,
+}) => {
+    const [modalAberto, setModalAberto] = useState(false);
+    const { subtotal, taxaServico, total } = calcularTotais(comanda.itens);
+    const pendentes = itensPendentes(comanda).length;
+
+    const encerrar = () => {
+        const confirmado = window.confirm(
+            `Encerrar a conta da mesa ${comanda.mesa} (${comanda.cliente})? Total: ${formatarValor(total)}.`,
+        );
+        if (confirmado) {
+            onEncerrarConta(comanda.id);
+        }
+    };
+
+    return (
+        <section className="flex flex-col w-[75%] h-fit p-3 bg-white rounded-sm my-5">
+            <h1 className="font-bold text-xl">Comanda - Mesa {comanda.mesa}</h1>
+            <h3 className="text-gray-400">Cliente: {comanda.cliente}</h3>
+            <div className="my-5">
+                <div className="my-5 container mx-auto flex justify-between items-center">
+                    <h2 className="font-bold">Itens da comanda</h2>
+                    <button
+                        type="button"
+                        onClick={() => setModalAberto(true)}
+                        className="hover:cursor-pointer px-4 py-2 bg-blue-200 hover:bg-blue-300 rounded-md transition-colors"
+                    >
+                        + Adicionar Itens
+                    </button>
+                </div>
+                <div className={`rounded-sm bg-blue-100 w-full min-h-75 p-4 ${comanda.itens.length === 0 ? "flex items-center justify-center" : "grid grid-cols-3 content-start items-start gap-3"}`}>
+                    {comanda.itens.length === 0 ? (
+                        <p>Nenhum Item Adicionado.</p>
+                    ) : (
+                        comanda.itens.map((item) => (
+                            <div key={item.id} className="min-w-0 rounded-sm bg-white p-3">
+                                <div className="flex items-start justify-between gap-2">
+                                    <p className="font-semibold">{item.quantidade}x {item.nome}</p>
+                                    <button
+                                        type="button"
+                                        onClick={() => onRemoverItem(comanda.id, item.id)}
+                                        aria-label={`Remover ${item.nome}`}
+                                        className="rounded px-2 py-1 text-red-700 hover:bg-red-100"
+                                    >
+                                        Excluir
+                                    </button>
+                                </div>
+                                {item.observacao && (
+                                    <p className="text-sm text-gray-600">Obs: {item.observacao}</p>
+                                )}
+                                <p className="text-sm text-gray-600">{formatarValor(item.precoUnitario)} cada</p>
+                                <div className="flex items-center justify-between gap-2">
+                                    <p>{formatarValor(totalItem(item))}</p>
+                                    {item.enviadoCozinha ? (
+                                        <span className="rounded-md bg-green-100 px-2 py-0.5 text-sm text-green-500">Enviado</span>
+                                    ) : (
+                                        <span className="rounded-md bg-yellow-500 px-2 py-0.5 text-sm">Pendente</span>
+                                    )}
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+                <div className="flex mx-auto justify-between items-center">
+                    <p>Subtotal:</p>
+                    <p>{formatarValor(subtotal)}</p>
+                </div>
+                <div className="flex mx-auto justify-between items-center">
+                    <p>Taxa de serviço:</p>
+                    <p>{formatarValor(taxaServico)}</p>
+                </div>
+                <div className="flex mx-auto justify-between items-center">
+                    <p>Total da Comanda:</p>
+                    <p className="text-3xl text-emerald-600">{formatarValor(total)}</p>
+                </div>
+                <div className="mt-4 flex gap-3">
+                    <button
+                        type="button"
+                        onClick={() => onEnviarCozinha(comanda.id)}
+                        disabled={pendentes === 0}
+                        className="rounded-md bg-emerald-600 px-4 py-2 text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+                    >
+                        Enviar à cozinha{pendentes > 0 ? ` (${pendentes})` : ""}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={encerrar}
+                        disabled={comanda.itens.length === 0}
+                        className="rounded-md bg-blue-500 px-4 py-2 transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-gray-300"
+                    >
+                        Encerrar Conta
+                    </button>
+                </div>
+            </div>
+            <ItemModal
+                aberto={modalAberto}
+                onFechar={() => setModalAberto(false)}
+                onAdicionar={(item) => onAdicionarItem(comanda.id, item)}
+            />
+        </section>
+    );
+};

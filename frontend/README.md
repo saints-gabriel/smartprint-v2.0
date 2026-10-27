@@ -13,7 +13,7 @@ Copie `.env.example` para `.env` para configurar as URLs.
 
 | Variável         | Padrão                   | Uso                                                        |
 | ---------------- | ------------------------ | ---------------------------------------------------------- |
-| `VITE_API_URL`   | (vazio)                  | Backend de comandas. Vazio = usa `localStorage` do navegador |
+| `VITE_API_URL`   | (vazio)                  | Backend de comandas (ex.: `http://localhost:3333`). |
 | `VITE_ESP32_URL` | `http://smartprint.local` | ESP32 (status, conexão e impressão)                        |
 
 ## Estrutura
@@ -60,7 +60,7 @@ O subtotal, a taxa de serviço e o total são calculados no front-end (`utils/co
 
 ## Contrato do backend (`VITE_API_URL`)
 
-Erros devem responder com status HTTP 4xx/5xx e, opcionalmente, `{ "mensagem": "..." }`.
+Todas as rotas ficam sob `/api` (ex.: `GET {VITE_API_URL}/api/comandas`). Erros respondem com status HTTP 4xx/5xx e `{ "erro": "..." }`. A implementação está em `../backend`.
 
 | Método | Rota                                 | Corpo                                          | Resposta                          |
 | ------ | ------------------------------------ | ---------------------------------------------- | --------------------------------- |

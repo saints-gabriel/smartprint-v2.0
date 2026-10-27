@@ -1,25 +1,22 @@
 // Adaptador HTTP para o backend. Contrato descrito no README.
+import axios from "axios";
 import { API_URL } from "../config.js";
 
 const requisicao = async (caminho, { metodo = "GET", corpo } = {}) => {
-    const resposta = await fetch(`${API_URL}${caminho}`, {
-        method: metodo,
-        headers: corpo ? { "Content-Type": "application/json" } : undefined,
-        body: corpo ? JSON.stringify(corpo) : undefined,
-    });
-
-    if (!resposta.ok) {
-        let mensagem = `Erro ${resposta.status} ao falar com o servidor.`;
-        try {
-            const dados = await resposta.json();
-            if (dados?.mensagem) mensagem = dados.mensagem;
-        } catch {
-            // resposta sem corpo JSON: mantém a mensagem padrão
-        }
-        throw new Error(mensagem);
+    try {
+        const { data } = await axios.request({
+            url: `${API_URL}/api${caminho}`,
+            method: metodo,
+            data: corpo,
+        });
+        return data;
+    } catch (erro) {
+        const status = erro.response?.status;
+        throw new Error(
+            erro.response?.data?.erro ?? (status ? `Erro ${status} ao falar com o servidor.` : erro.message),
+            { cause: erro },
+        );
     }
-
-    return resposta.status === 204 ? null : resposta.json();
 };
 
 export const comandasHttp = {

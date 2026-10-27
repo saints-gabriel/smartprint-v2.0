@@ -1,0 +1,5 @@
+export const env = {
+    port: Number(process.env.PORT ?? 3333),
+    dbPath: process.env.DB_PATH ?? "./data/smartprint.sqlite",
+    corsOrigin: process.env.CORS_ORIGIN ?? "http://localhost:5173",
+};

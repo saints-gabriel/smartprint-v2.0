@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservas · Casa Modelo</title>
+<meta name="description" content="Reserve sua mesa em poucos passos e receba o comprovante na hora.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./reservas.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#" data-brand>Casa Modelo</a>
+    <nav aria-label="Principal">
+      <a href="#reservar">Reservar</a>
+      <a href="#como">Como funciona</a>
+      <a href="#horarios">Horários</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1>Sua mesa, reservada em um minuto.</h1>
+      <p class="lead">Escolha o dia, o horário e quantas pessoas vêm. O comprovante aparece ao lado enquanto você preenche, e a equipe já recebe a reserva na cozinha e no salão.</p>
+      <ul class="facts">
+        <li>Confirmação imediata</li>
+        <li>Grupos de 1 a <span data-max>12</span> pessoas</li>
+        <li>Cancelamento grátis até 2 h antes</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="book" id="reservar">
+    <div class="wrap book-grid">
+      <div class="card">
+        <h2>Nova reserva</h2>
+        <p class="hint">Campos com * são obrigatórios.</p>
+
+        <form id="form" novalidate>
+          <div class="grid2 mb">
+            <div>
+              <label class="l" for="nome">Nome *</label>
+              <input type="text" id="nome" name="nome" autocomplete="name" maxlength="60">
+              <div class="err" id="e-nome"></div>
+            </div>
+            <div>
+              <label class="l" for="tel">Telefone (WhatsApp) *</label>
+              <input type="tel" id="tel" name="tel" autocomplete="tel" inputmode="tel" placeholder="(47) 99999-9999" maxlength="15">
+              <div class="err" id="e-tel"></div>
+            </div>
+          </div>
+
+          <div class="grid2 mb">
+            <div>
+              <label class="l" for="data">Data *</label>
+              <input type="date" id="data" name="data">
+              <div class="err" id="e-data"></div>
+            </div>
+            <fieldset class="nomargin">
+              <legend>Pessoas *</legend>
+              <div class="stepper">
+                <button type="button" id="menos" aria-label="Menos uma pessoa">−</button>
+                <output id="qtd" aria-live="polite">2</output>
+                <button type="button" id="mais" aria-label="Mais uma pessoa">+</button>
+              </div>
+            </fieldset>
+          </div>
+
+          <fieldset>
+            <legend>Horário *</legend>
+            <div id="slots"><p class="slots-empty">Escolha a data para ver os horários disponíveis.</p></div>
+            <div class="err" id="e-hora"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Ambiente</legend>
+            <div class="chips" id="areas">
+              <input type="radio" name="area" id="a1" value="Salão" checked><label for="a1">Salão</label>
+              <input type="radio" name="area" id="a2" value="Varanda"><label for="a2">Varanda</label>
+              <input type="radio" name="area" id="a3" value="Sem preferência"><label for="a3">Sem preferência</label>
+            </div>
+          </fieldset>
+
+          <div class="mb-lg">
+            <label class="l" for="obs">Observações</label>
+            <textarea id="obs" name="obs" maxlength="140" placeholder="Aniversário, alergia alimentar, cadeirinha de bebê…"></textarea>
+          </div>
+
+          <button class="btn" type="submit" id="enviar">Confirmar reserva</button>
+          <div class="status" id="status" role="status"></div>
+          <div class="done-actions" id="done" hidden>
+            <button class="btn alt" type="button" id="imprimir">Salvar comprovante</button>
+            <a class="btn alt" id="zap" href="#" target="_blank" rel="noopener">Falar com o restaurante</a>
+            <button class="btn alt" type="button" id="nova">Fazer outra reserva</button>
+          </div>
+        </form>
+      </div>
+
+      <aside class="ticket-col" aria-label="Comprovante da reserva">
+        <div class="ticket-wrap">
+          <div class="ticket" id="ticket" aria-live="polite">
+            <h2 data-brand>Casa Modelo</h2>
+            <div class="sub">Comprovante de reserva</div>
+            <hr>
+            <div class="row"><span>Nome</span><span id="t-nome" class="empty">—</span></div>
+            <div class="row"><span>Data</span><span id="t-data" class="empty">—</span></div>
+            <div class="row"><span>Horário</span><span id="t-hora" class="empty">—</span></div>
+            <div class="row"><span>Pessoas</span><span id="t-pessoas">2 pessoas</span></div>
+            <div class="row"><span>Ambiente</span><span id="t-area">Salão</span></div>
+            <div class="row"><span>Mesa</span><span>definida na chegada</span></div>
+            <div class="row" id="t-obs-row" hidden><span>Obs.</span><span id="t-obs"></span></div>
+            <hr>
+            <div class="code" id="t-code">R-····</div>
+            <div class="stamp" id="t-stamp">AGUARDANDO DADOS</div>
+          </div>
+        </div>
+        <p class="ticket-note">Esse é o mesmo formato da comanda impressa no balcão.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="block" id="como">
+    <div class="wrap">
+      <h2>Como funciona</h2>
+      <ol class="steps">
+        <li><h3>Preencha a reserva</h3><p>Informe nome, telefone, data, horário e quantas pessoas.</p></li>
+        <li><h3>Receba o comprovante</h3><p>Você ganha um código no formato R-XXXX. Guarde ou salve em PDF.</p></li>
+        <li><h3>Chegue e apresente o código</h3><p>A equipe abre a comanda da sua mesa e você já pode pedir.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="horarios">
+    <div class="wrap two">
+      <div>
+        <h2>Horários</h2>
+        <table id="tabela"></table>
+      </div>
+      <div>
+        <h2>Combinados</h2>
+        <div class="rules">
+          <h3>Tolerância de 15 minutos</h3>
+          <p>Depois disso a mesa pode ser liberada para quem está esperando.</p>
+          <h3>Grupos grandes</h3>
+          <p>Para mais de <span data-max>12</span> pessoas, fale direto com a gente pelo WhatsApp.</p>
+          <h3>Cancelamento</h3>
+          <p>Grátis até 2 horas antes. É só responder a mensagem de confirmação.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="duvidas">
+    <div class="wrap narrow">
+      <h2>Dúvidas frequentes</h2>
+      <details><summary>Preciso pagar para reservar?</summary><p>Não. A reserva é gratuita e você só paga o que consumir.</p></details>
+      <details><summary>Posso mudar o horário depois?</summary><p>Pode. Faça uma nova reserva e cancele a anterior pelo WhatsApp.</p></details>
+      <details><summary>Posso escolher a mesa?</summary><p>Você escolhe o ambiente. A mesa exata é definida na chegada, conforme a ocupação.</p></details>
+      <details><summary>Aceitam crianças e pets?</summary><p>Crianças são sempre bem-vindas. Pets ficam na varanda.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b data-brand>Casa Modelo</b><br>Rua Exemplo, 123 · Centro</div>
+    <div>WhatsApp: <a id="f-tel" href="#"></a></div>
+  </div>
+</footer>
+
+<script src="./reservas.js"></script>
+</body>
+</html>

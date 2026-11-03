@@ -1,0 +1,26 @@
+:root{
+  --sage:#B5BA94;
+  --terra:#C44E20;
+  --sand:#E0C7A9;
+
+  --ink:#2b2218;
+  --terra-dark:color-mix(in srgb, var(--terra) 78%, var(--ink));
+  --sage-deep:color-mix(in srgb, var(--sage) 40%, var(--ink));
+  --paper:color-mix(in srgb, var(--sand) 38%, #fff);
+  --line:color-mix(in srgb, var(--sand) 78%, var(--ink));
+  --muted:color-mix(in srgb, var(--ink) 72%, var(--sand));
+}
+
+body{
+  background:var(--sage);
+  color:var(--ink);
+}
+
+.btn-primary{background:var(--terra);color:#fff;border:0}
+.btn-primary:hover{background:var(--terra-dark)}
+.btn-secondary{background:var(--sand);color:var(--ink);border:2px solid var(--ink)}
+.card,.panel{background:var(--sand);color:var(--ink)}
+input,select,textarea{background:var(--paper);color:var(--ink);border:2px solid var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--terra);outline:0}
+.status-online{background:var(--sage-deep);color:#fff}
+.status-offline{background:var(--terra-dark);color:#fff}

@@ -1,0 +1,34 @@
+.pwa-btn{
+  font:inherit;font-weight:700;cursor:pointer;
+  padding:10px 18px;border-radius:8px;
+  border:2px solid var(--terra,#C44E20);
+  background:var(--terra,#C44E20);color:#fff
+}
+.pwa-btn:hover{background:var(--terra-dark,#a2441e);border-color:var(--terra-dark,#a2441e)}
+.pwa-btn:focus-visible{outline:3px solid var(--ink,#2b2218);outline-offset:2px}
+.pwa-btn-sec{background:transparent;color:var(--ink,#2b2218);border-color:var(--ink,#2b2218)}
+.pwa-btn-sec:hover{background:var(--ink,#2b2218);border-color:var(--ink,#2b2218);color:var(--sand,#E0C7A9)}
+
+.pwa-banner{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(16px + env(safe-area-inset-bottom, 0px));
+  width:min(560px,calc(100% - 32px));z-index:9999;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:14px 16px;border-radius:12px;
+  background:var(--sand,#E0C7A9);color:var(--ink,#2b2218);
+  border:2px solid var(--ink,#2b2218);
+  box-shadow:0 14px 30px -12px rgba(43,34,24,.5)
+}
+.pwa-banner p{margin:0;flex:1 1 220px}
+.pwa-acoes{display:flex;gap:8px}
+
+.pwa-dica{
+  position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;
+  background:rgba(43,34,24,.55)
+}
+.pwa-dica-card{
+  width:min(420px,100%);padding:24px;border-radius:14px;
+  background:var(--sand,#E0C7A9);color:var(--ink,#2b2218)
+}
+.pwa-dica-card h2{margin:0 0 12px;font-size:22px}
+.pwa-dica-card ol{margin:0 0 18px;padding-left:20px;line-height:1.6}

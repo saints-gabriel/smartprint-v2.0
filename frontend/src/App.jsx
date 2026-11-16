@@ -1,6 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import Login from './pages/Login.jsx' // ou './pages/Login/Login.jsx' dependendo da sua pasta
+import Login from './pages/Login.jsx' 
 import ComandasPage from './pages/ComandasPage.jsx'
+import InstallButton from './elements/InstallButton.jsx'
+import UpdatePrompt from './elements/UpdatePrompt.jsx'
+import './elements/pwa.css'
 
 function App() {
   return (
@@ -18,6 +21,10 @@ function App() {
         {/* Qualquer rota não encontrada redireciona para o Login */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+
+      {/* Avisos globais do PWA (aparecem por cima de qualquer rota) */}
+      <InstallButton />
+      <UpdatePrompt />
     </BrowserRouter>
   )
 }

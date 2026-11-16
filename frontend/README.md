@@ -20,6 +20,8 @@ Copie `.env.example` para `.env` para configurar as URLs.
 
 ```
 src/
+  pages/                 telas conectadas às rotas
+  App.jsx                configuração das rotas
   config.js              URLs e constantes (taxa de serviço)
   hooks/                 useComandas, useStatusImpressora
   services/
@@ -32,6 +34,15 @@ src/
 ```
 
 Trocar `localStorage` pelo backend não exige mudança nos componentes: basta definir `VITE_API_URL`.
+
+## Rotas
+
+| Caminho      | Tela |
+| ------------ | ---- |
+| `/`          | Landing page (a implementar) |
+| `/comandas`  | Comandas |
+| `/admin`     | Administração (a implementar) |
+| `/cozinha`   | Cozinha (a implementar) |
 
 ## Modelo de dados
 

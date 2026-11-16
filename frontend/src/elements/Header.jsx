@@ -9,12 +9,6 @@ export const Header = () => {
                 <h1 className="text-xl font-bold">SmartPrint</h1>
 
                 <div className="flex space-x-2">
-                    <button className="px-4 py-2 bg-green-500 hover:bg-green-600 rounded-md transition-colors">
-                        Carregar Logs
-                    </button>
-                    <button className="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 rounded-md transition-colors">
-                        Testar Logs
-                    </button>
                     <button
                         type="button"
                         onClick={conectar}

@@ -11,7 +11,10 @@ export const ComandaEditor = ({
     onEncerrarConta,
 }) => {
     const [modalAberto, setModalAberto] = useState(false);
-    const { subtotal, taxaServico, total } = calcularTotais(comanda.itens);
+    const [taxaAtivada, setTaxaAtivada] = useState(false);
+    const { subtotal, taxaServico: valorTaxa } = calcularTotais(comanda.itens);
+    const taxaServico = taxaAtivada ? valorTaxa : 0;
+    const total = subtotal + taxaServico;
     const pendentes = itensPendentes(comanda).length;
 
     const encerrar = () => {
@@ -76,7 +79,14 @@ export const ComandaEditor = ({
                     <p>{formatarValor(subtotal)}</p>
                 </div>
                 <div className="flex mx-auto justify-between items-center">
-                    <p>Taxa de serviço:</p>
+                    <label>
+                        <input
+                            type="checkbox"
+                            checked={taxaAtivada}
+                            onChange={(evento) => setTaxaAtivada(evento.target.checked)}
+                        />{" "}
+                        Taxa de serviço (10%):
+                    </label>
                     <p>{formatarValor(taxaServico)}</p>
                 </div>
                 <div className="flex mx-auto justify-between items-center">

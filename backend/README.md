@@ -13,6 +13,16 @@ npm test                 # testes de integração (banco em memória)
 
 O arquivo do banco é criado em `data/smartprint.sqlite` (fora do git). As tabelas são criadas na primeira execução (`sequelize.sync()`).
 
+Na primeira inicialização, são cadastrados três usuários no banco (senhas armazenadas com hash):
+
+| Perfil | Usuário | E-mail | Senha inicial |
+| ------ | ------- | ------ | ------------- |
+| Administrador | `admin` | `admin@smartprint.com` | `admin123` |
+| Gerente | `gerente` | `gerente@smartprint.com` | `gerente123` |
+| Operacional | `operacional` | `operacional@smartprint.com` | `oper123` |
+
+O cadastro inicial é idempotente: não sobrescreve contas já existentes. O login é feito por `POST /api/auth/login` com `{ "usuario": "admin", "senha": "admin123" }`; pode-se informar usuário ou e-mail. A resposta inclui o nome e o perfil.
+
 ## Estrutura
 
 ```
@@ -32,6 +42,7 @@ test/           testes com node:test
 | Método | Rota                                  | Corpo                                             | Resposta                       |
 | ------ | ------------------------------------- | ------------------------------------------------- | ------------------------------ |
 | GET    | `/api/health`                         | -                                                 | `{ status: "ok" }`             |
+| POST   | `/api/auth/login`                     | `{ usuario, senha }`                           | `{ nome, perfil }`             |
 | GET    | `/api/comandas?status=aberta`         | -                                                 | `Comanda[]`                    |
 | POST   | `/api/comandas`                       | `{ mesa, cliente }`                               | 201 `Comanda`                  |
 | POST   | `/api/comandas/:id/itens`             | `{ nome, quantidade, precoUnitario, observacao? }` | 201 `Comanda`                 |

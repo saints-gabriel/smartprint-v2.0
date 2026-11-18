@@ -1,6 +1,7 @@
 import { sequelize } from "../config/database.js";
 import { Comanda } from "./Comanda.js";
 import { ItemComanda } from "./ItemComanda.js";
+import { Usuario } from "./Usuario.js";
 
 Comanda.hasMany(ItemComanda, {
     as: "itens",
@@ -9,4 +10,4 @@ Comanda.hasMany(ItemComanda, {
 });
 ItemComanda.belongsTo(Comanda, { as: "comanda", foreignKey: "comandaId" });
 
-export { sequelize, Comanda, ItemComanda };
+export { sequelize, Comanda, ItemComanda, Usuario };

@@ -2,6 +2,36 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Login from './pages/Login.jsx' // ou './pages/Login/Login.jsx' dependendo da sua pasta
 import ComandasPage from './pages/ComandasPage.jsx'
 import AdminPage from './pages/AdminPage.jsx'
+import GerentePage from './pages/GerentePage.jsx'
+import CozinhaPage from './pages/CozinhaPage.jsx' 
+import { CONFIG, DESTINOS } from './services/authConfig.js'
+
+const PERFIS_POR_ROTA = {
+  comandas: ['administrador', 'gerente', 'operacional'],
+  cozinha: ['administrador', 'operacional', 'cozinheiro'],
+  admin: ['administrador'],
+  gerente: ['administrador', 'gerente']
+}
+
+function lerPerfilSessao() {
+  try {
+    const sessao = JSON.parse(sessionStorage.getItem(CONFIG.chaveSessao) || 'null')
+    return typeof sessao?.perfil === 'string' ? sessao.perfil : null
+  } catch {
+    return null
+  }
+}
+
+function RotaProtegida({ perfisPermitidos, children }) {
+  const perfil = lerPerfilSessao()
+
+  if (!perfil) return <Navigate to="/" replace />
+  if (!perfisPermitidos.includes(perfil)) {
+    return <Navigate to={DESTINOS[perfil]?.url || '/'} replace />
+  }
+
+  return children
+}
 
 function App() {
   return (
@@ -11,13 +41,22 @@ function App() {
         <Route path="/" element={<Login />} />
 
         {/* Rotas dos perfis do SmartPrint */}
-        <Route path="/comandas" element={<ComandasPage />} />
-        <Route path="/admin" element={<AdminPage />} />
-        <Route path="/cozinha" element={null} />
-        <Route path="/admin/painel" element={<div>Painel do Administrador</div>} />
-        <Route path="/gerente/painel" element={<div>Painel do Gerente</div>} />
-        <Route path="/cozinha" element={<div>Painel da Cozinha</div>} />
-
+        <Route
+          path="/comandas"
+          element={<RotaProtegida perfisPermitidos={PERFIS_POR_ROTA.comandas}><ComandasPage /></RotaProtegida>}
+        />
+        <Route
+          path="/cozinha"
+          element={<RotaProtegida perfisPermitidos={PERFIS_POR_ROTA.cozinha}><CozinhaPage /></RotaProtegida>}
+        />
+        <Route
+          path="/admin/painel"
+          element={<RotaProtegida perfisPermitidos={PERFIS_POR_ROTA.admin}><AdminPage /></RotaProtegida>}
+        />
+        <Route
+          path="/gerente/painel"
+          element={<RotaProtegida perfisPermitidos={PERFIS_POR_ROTA.gerente}><GerentePage /></RotaProtegida>}
+        />
         {/* Qualquer rota não encontrada redireciona para o Login */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

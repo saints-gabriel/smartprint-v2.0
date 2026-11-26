@@ -34,6 +34,9 @@ export const comandasHttp = {
     enviarCozinha: (comandaId) =>
         requisicao(`/comandas/${comandaId}/enviar-cozinha`, { metodo: "POST" }),
 
-    encerrar: (comandaId) =>
-        requisicao(`/comandas/${comandaId}/encerrar`, { metodo: "POST" }),
+    encerrar: (comandaId, taxaAtiva) =>
+        requisicao(`/comandas/${comandaId}/encerrar`, { metodo: "POST", corpo: { taxaAtiva } }),
+
+    atualizarPreparo: (comandaId, itemId, status) =>
+        requisicao(`/comandas/${comandaId}/itens/${itemId}/preparo`, { metodo: "PATCH", corpo: { status } }),
 };

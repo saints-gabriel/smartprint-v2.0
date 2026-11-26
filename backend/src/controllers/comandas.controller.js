@@ -28,5 +28,9 @@ export const enviarCozinha = async (req, res) => {
 };
 
 export const encerrar = async (req, res) => {
-    res.json(await service.encerrar(req.params.id));
+    res.json(await service.encerrar(req.params.id, req.body));
+};
+
+export const atualizarPreparo = async (req, res) => {
+    res.json(await service.atualizarPreparo(req.params.id, req.params.itemId, req.body.status));
 };

@@ -9,7 +9,7 @@ const CONFIG = {
     { nome: 'Jantar', ini: '18:30', fim: '22:30' }
   ],
   diasAdiante: 60,
-  apiUrl: '',                        
+  apiUrl: '/api/reservas',
   storageKey: 'smartprint_reservas'
 };
 

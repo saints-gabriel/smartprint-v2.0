@@ -6,8 +6,10 @@ export const totalItem = (item) => arredondar(item.quantidade * item.precoUnitar
 
 export const itensPendentes = (comanda) => comanda.itens.filter((item) => !item.enviadoCozinha);
 
-export const calcularTotais = (itens) => {
+export const calcularTotais = (itens, comanda) => {
     const subtotal = arredondar(itens.reduce((soma, item) => soma + totalItem(item), 0));
-    const taxaServico = arredondar(subtotal * TAXA_SERVICO);
+    const taxaServico = comanda?.taxaServicoAtiva
+        ? arredondar((comanda.taxaServicoCentavos ?? 0) / 100)
+        : arredondar(subtotal * TAXA_SERVICO);
     return { subtotal, taxaServico, total: arredondar(subtotal + taxaServico) };
 };

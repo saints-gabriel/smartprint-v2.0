@@ -5,6 +5,11 @@ import { formatarHora } from "../utils/formatters.js";
 import "../App.css";
 
 const INTERVALO_ATUALIZACAO = 10000;
+const ultimoEnvio = (itens) =>
+    itens.reduce((maisRecente, item) => {
+        if (!item.enviadoCozinhaEm) return maisRecente;
+        return !maisRecente || item.enviadoCozinhaEm > maisRecente ? item.enviadoCozinhaEm : maisRecente;
+    }, null);
 
 export default function CozinhaPage() {
     const [comandas, setComandas] = useState([]);
@@ -45,7 +50,19 @@ export default function CozinhaPage() {
             ...comanda,
             itensEnviados: comanda.itens.filter((item) => item.enviadoCozinha),
         }))
-        .filter((comanda) => comanda.itensEnviados.length > 0);
+        .filter((comanda) =>
+            comanda.itensEnviados.length > 0 &&
+            comanda.itensEnviados.some((item) => item.statusPreparo !== "pronto"),
+        );
+
+    const atualizarPreparo = async (comandaId, itemId, status) => {
+        try {
+            await comandasApi.atualizarPreparo(comandaId, itemId, status);
+            setAtualizacao((valor) => valor + 1);
+        } catch (erro) {
+            setErro(erro instanceof Error ? erro.message : "Erro ao atualizar o preparo.");
+        }
+    };
 
     return (
         <main className="justify-self-center min-h-screen w-screen bg-blue-600 p-[5%] font-[Blinker]">
@@ -87,11 +104,11 @@ export default function CozinhaPage() {
                                         <p className="text-gray-700">{comanda.cliente}</p>
                                     </div>
                                     <p className="shrink-0 text-sm text-gray-500">
-                                        {formatarHora(comanda.abertaEm)}
+                                        {formatarHora(ultimoEnvio(comanda.itensEnviados))}
                                     </p>
                                 </div>
                                 <ul className="mt-3 space-y-3">
-                                    {comanda.itensEnviados.map((item) => (
+                                    {comanda.itensEnviados.filter((item) => item.statusPreparo !== "pronto").map((item) => (
                                         <li key={item.id} className="rounded-sm bg-white p-3">
                                             <p className="font-semibold">
                                                 <span className="mr-2 rounded bg-blue-100 px-2 py-1">
@@ -104,6 +121,21 @@ export default function CozinhaPage() {
                                                     Observação: {item.observacao}
                                                 </p>
                                             )}
+                                            <p className="mt-2 text-sm font-semibold">
+                                                {item.statusPreparo === "preparo" ? "Em preparo" : item.statusPreparo === "pronto" ? "Pronto" : "Na fila"}
+                                            </p>
+                                            <div className="mt-2 flex gap-2">
+                                                {item.statusPreparo === "fila" && (
+                                                    <button type="button" onClick={() => atualizarPreparo(comanda.id, item.id, "preparo")} className="rounded bg-yellow-200 px-2 py-1">
+                                                        Iniciar
+                                                    </button>
+                                                )}
+                                                {item.statusPreparo === "preparo" && (
+                                                    <button type="button" onClick={() => atualizarPreparo(comanda.id, item.id, "pronto")} className="rounded bg-green-200 px-2 py-1">
+                                                        Marcar pronto
+                                                    </button>
+                                                )}
+                                            </div>
                                         </li>
                                     ))}
                                 </ul>

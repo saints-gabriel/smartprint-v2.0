@@ -17,6 +17,8 @@ export const Comanda = sequelize.define(
         },
         abertaEm: { type: DataTypes.DATE, allowNull: false, defaultValue: DataTypes.NOW },
         encerradaEm: { type: DataTypes.DATE, allowNull: true },
+        taxaServicoAtiva: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+        taxaServicoCentavos: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
     },
     { tableName: "comandas" },
 );

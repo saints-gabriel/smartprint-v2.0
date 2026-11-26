@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { comandasApi } from "../services/comandas.js";
 import { calcularTotais } from "../utils/comanda.js";
 import { formatarValor } from "../utils/formatters.js";
+import {BotaoLogout} from "../elements/BotaoLogout.jsx";
 
 export default function AdminPage(){
     const [comandas, setComandas] = useState([]);
@@ -33,7 +34,10 @@ export default function AdminPage(){
 
     return (
         <main className="justify-self-center p-[5%] bg-black text-white w-screen h-screen font-[Blinker]">
+            <div className="flex items-center justify-between">
             <h1 className="text-5xl ">Painel Admin</h1>
+            <BotaoLogout />
+            </div>
             {erro && <p role="alert">{erro}</p>}
             <div className="flex flex-wrap gap-5">
                 {indicadores.map(([titulo, valor]) => (

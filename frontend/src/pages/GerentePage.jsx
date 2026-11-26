@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { comandasApi } from "../services/comandas.js";
 import { calcularTotais } from "../utils/comanda.js";
 import { formatarValor } from "../utils/formatters.js";
+import {BotaoLogout} from "../elements/BotaoLogout.jsx";
 
 export default function GerentePage() {
     const [comandas, setComandas] = useState([]);
@@ -47,7 +48,10 @@ export default function GerentePage() {
 
     return (
         <main className="min-h-screen w-screen bg-black p-[5%] font-[Blinker] text-white">
+            <div className="flex items-center justify-between">
             <h1 className="text-5xl">Painel do Gerente</h1>
+            <BotaoLogout />
+            </div>
             {erro && <p role="alert" className="mt-4 text-red-300">Não foi possível carregar os indicadores: {erro}</p>}
             {carregando ? (
                 <p className="mt-5 text-gray-300">Carregando indicadores...</p>

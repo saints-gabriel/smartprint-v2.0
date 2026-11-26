@@ -4,6 +4,7 @@ import { NovaComanda } from '../elements/NovaComanda.jsx'
 import { ComandaEditor } from '../elements/ComandaEditor.jsx'
 import { ComandasAbertas } from '../elements/ComandasAbertas.jsx'
 import { useComandas } from '../hooks/useComandas.js'
+import {BotaoLogout} from "../elements/BotaoLogout.jsx";
 import '../App.css'
 
 function ComandasPage() {
@@ -30,7 +31,10 @@ function ComandasPage() {
 
   return (
     <main className="justify-self-center p-[5%] bg-blue-600 w-screen h-fit font-[Blinker]">
+      <div className="flex items-center justify-between gap-4">
       <Header />
+      <BotaoLogout />
+      </div>
       {erro && (
         <div role="alert" className="mt-5 flex items-center justify-between rounded-sm bg-red-100 p-3 text-red-500">
           <p>{erro}</p>

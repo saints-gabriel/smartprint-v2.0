@@ -13,7 +13,7 @@ export const CONFIG = {
 };
 
 export const DESTINOS = {
-  administrador: { rotulo: 'Administrador', url: '/admin/painel' },
+  administrador: { rotulo: 'Administrador', url: '/gerente/painel' },
   gerente:       { rotulo: 'Gerente',       url: '/gerente/painel' },
   operacional:   { rotulo: 'Operacional',   url: '/comandas' },
   cozinheiro:        { rotulo: 'Cozinheiro',   url: '/cozinha' }

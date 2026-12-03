@@ -1,4 +1,8 @@
-# Rotas da aplicação
+# Smartprint
+
+Alunos: Gabriel Martins, Jhulian, Julia, Polyana e Yasmin
+
+## Rotas da aplicação
 
 ## Frontend
 

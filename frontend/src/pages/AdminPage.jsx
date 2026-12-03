@@ -15,7 +15,7 @@ export default function AdminPage(){
 
     const encerradas = comandas.filter((comanda) => comanda.status === "encerrada");
     const rendaBruta = encerradas.reduce(
-        (total, comanda) => total + calcularTotais(comanda.itens).total,
+        (total, comanda) => total + calcularTotais(comanda.itens, comanda).total,
         0,
     );
     const pedidosEnviados = comandas.reduce(

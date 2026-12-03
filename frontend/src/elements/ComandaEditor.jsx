@@ -2,6 +2,7 @@ import { useState } from "react";
 import { calcularTotais, itensPendentes, totalItem } from "../utils/comanda.js";
 import { formatarValor } from "../utils/formatters.js";
 import { ItemModal } from "./ItemModal.jsx";
+import { imprimirBytes, montarCupomCozinha, montarCupomCaixa } from "../services/impressora.js";
 
 export const ComandaEditor = ({
     comanda,
@@ -17,12 +18,41 @@ export const ComandaEditor = ({
     const total = subtotal + taxaServico;
     const pendentes = itensPendentes(comanda).length;
 
-    const encerrar = () => {
+    const enviarCozinha = async () => {
+        const resultado = await onEnviarCozinha(comanda.id);
+        if (!resultado) return;
+        try {
+            await imprimirBytes(montarCupomCozinha({
+                mesa: comanda.mesa,
+                cliente: comanda.cliente,
+                hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+                itens: resultado.itensEnviados,
+            }));
+        } catch (erro) {
+            window.alert(erro instanceof Error ? erro.message : "Falha ao imprimir o cupom da cozinha.");
+        }
+    };
+
+    const encerrar = async () => {
         const confirmado = window.confirm(
             `Encerrar a conta da mesa ${comanda.mesa} (${comanda.cliente})? Total: ${formatarValor(total)}.`,
         );
         if (confirmado) {
-            onEncerrarConta(comanda.id);
+            const encerrada = await onEncerrarConta(comanda.id, taxaAtivada);
+            if (!encerrada) return;
+            try {
+                await imprimirBytes(montarCupomCaixa({
+                    mesa: encerrada.mesa,
+                    cliente: encerrada.cliente,
+                    itens: encerrada.itens,
+                    subtotal,
+                    taxaServico,
+                    total,
+                    encerradaEm: encerrada.encerradaEm,
+                }));
+            } catch (erro) {
+                window.alert(erro instanceof Error ? erro.message : "Falha ao imprimir o cupom do caixa.");
+            }
         }
     };
 
@@ -96,7 +126,7 @@ export const ComandaEditor = ({
                 <div className="mt-4 flex gap-3">
                     <button
                         type="button"
-                        onClick={() => onEnviarCozinha(comanda.id)}
+                        onClick={enviarCozinha}
                         disabled={pendentes === 0}
                         className="rounded-md bg-emerald-600 px-4 py-2 text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-gray-300"
                     >

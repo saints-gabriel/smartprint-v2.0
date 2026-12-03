@@ -67,9 +67,9 @@ export const useComandas = () => {
             return resultado;
         });
 
-    const encerrarConta = (comandaId) =>
+    const encerrarConta = (comandaId, taxaAtiva) =>
         executar(async () => {
-            const encerrada = await comandasApi.encerrar(comandaId);
+            const encerrada = await comandasApi.encerrar(comandaId, taxaAtiva);
             substituir(encerrada);
             return encerrada;
         });

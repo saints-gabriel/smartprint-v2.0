@@ -17,6 +17,8 @@ const serializarItem = (item) => ({
     precoUnitario: item.precoCentavos / 100,
     observacao: item.observacao,
     enviadoCozinha: item.enviadoCozinha,
+    enviadoCozinhaEm: item.enviadoCozinhaEm ? item.enviadoCozinhaEm.toISOString() : null,
+    statusPreparo: item.statusPreparo,
 });
 
 export const serializarComanda = (comanda) => ({
@@ -26,6 +28,8 @@ export const serializarComanda = (comanda) => ({
     status: comanda.status,
     abertaEm: comanda.abertaEm.toISOString(),
     encerradaEm: comanda.encerradaEm ? comanda.encerradaEm.toISOString() : null,
+    taxaServicoAtiva: comanda.taxaServicoAtiva,
+    taxaServicoCentavos: comanda.taxaServicoCentavos,
     itens: (comanda.itens ?? []).map(serializarItem),
 });
 
@@ -92,7 +96,7 @@ export const enviarCozinha = async (comandaId) => {
         if (pendentes.length === 0) throw conflict("Não há itens pendentes para enviar à cozinha.");
 
         await ItemComanda.update(
-            { enviadoCozinha: true },
+            { enviadoCozinha: true, enviadoCozinhaEm: new Date(), statusPreparo: "fila" },
             { where: { id: pendentes.map((item) => item.id) }, transaction },
         );
         itensEnviados = pendentes.map((item) => ({ ...serializarItem(item), enviadoCozinha: true }));
@@ -101,13 +105,38 @@ export const enviarCozinha = async (comandaId) => {
     return { comanda: serializarComanda(await buscarComanda(comandaId)), itensEnviados };
 };
 
-export const encerrar = async (comandaId) => {
+export const encerrar = async (comandaId, corpo = {}) => {
     await sequelize.transaction(async (transaction) => {
         const comanda = await buscarComanda(comandaId, { transaction });
         exigirAberta(comanda);
         if (comanda.itens.length === 0) throw conflict("Não é possível encerrar uma comanda sem itens.");
-        await comanda.update({ status: "encerrada", encerradaEm: new Date() }, { transaction });
+        const taxaAtiva = corpo.taxaAtiva === true;
+        const subtotalCentavos = comanda.itens.reduce(
+            (total, item) => total + item.precoCentavos * item.quantidade,
+            0,
+        );
+        const taxaCentavos = taxaAtiva ? Math.round(subtotalCentavos * 0.1) : 0;
+        await comanda.update({
+            status: "encerrada",
+            encerradaEm: new Date(),
+            taxaServicoAtiva: taxaAtiva,
+            taxaServicoCentavos: taxaCentavos,
+        }, { transaction });
     });
 
+    return serializarComanda(await buscarComanda(comandaId));
+};
+
+export const atualizarPreparo = async (comandaId, itemId, statusPreparo) => {
+    const statusValidos = ["fila", "preparo", "pronto"];
+    if (!statusValidos.includes(statusPreparo)) throw conflict("Status de preparo inválido.");
+    await sequelize.transaction(async (transaction) => {
+        const comanda = await buscarComanda(comandaId, { transaction });
+        const atualizados = await ItemComanda.update(
+            { statusPreparo },
+            { where: { id: itemId, comandaId: comanda.id, enviadoCozinha: true }, transaction },
+        );
+        if (atualizados[0] === 0) throw notFound("Item enviado não encontrado nesta comanda.");
+    });
     return serializarComanda(await buscarComanda(comandaId));
 };

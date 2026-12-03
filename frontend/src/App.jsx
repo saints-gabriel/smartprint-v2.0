@@ -4,13 +4,15 @@ import ComandasPage from './pages/ComandasPage.jsx'
 import AdminPage from './pages/AdminPage.jsx'
 import GerentePage from './pages/GerentePage.jsx'
 import CozinhaPage from './pages/CozinhaPage.jsx' 
+import CaixaPage from './pages/CaixaPage.jsx'
 import { CONFIG, DESTINOS } from './services/authConfig.js'
 
 const PERFIS_POR_ROTA = {
   comandas: ['administrador', 'gerente', 'operacional'],
   cozinha: ['administrador', 'operacional', 'cozinheiro'],
   admin: ['administrador'],
-  gerente: ['administrador', 'gerente']
+  gerente: ['administrador', 'gerente'],
+  caixa: ['administrador', 'gerente', 'operacional']
 }
 
 function lerPerfilSessao() {
@@ -56,6 +58,10 @@ function App() {
         <Route
           path="/gerente/painel"
           element={<RotaProtegida perfisPermitidos={PERFIS_POR_ROTA.gerente}><GerentePage /></RotaProtegida>}
+        />
+        <Route
+          path="/caixa"
+          element={<RotaProtegida perfisPermitidos={PERFIS_POR_ROTA.caixa}><CaixaPage /></RotaProtegida>}
         />
         {/* Qualquer rota não encontrada redireciona para o Login */}
         <Route path="*" element={<Navigate to="/" replace />} />

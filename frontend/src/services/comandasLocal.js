@@ -57,6 +57,8 @@ export const comandasLocal = {
                     precoUnitario,
                     observacao: observacao ?? "",
                     enviadoCozinha: false,
+                    enviadoCozinhaEm: null,
+                    statusPreparo: "fila",
                 },
             ],
         }));
@@ -72,20 +74,39 @@ export const comandasLocal = {
     async enviarCozinha(comandaId) {
         let itensEnviados = [];
         const comanda = atualizar(comandaId, (atual) => {
-            itensEnviados = itensPendentes(atual);
+            itensEnviados = itensPendentes(atual).map((item) => ({
+                ...item,
+                enviadoCozinha: true,
+                enviadoCozinhaEm: new Date().toISOString(),
+                statusPreparo: "fila",
+            }));
             return {
                 ...atual,
-                itens: atual.itens.map((item) => ({ ...item, enviadoCozinha: true })),
+                itens: atual.itens.map((item) => item.enviadoCozinha
+                    ? item
+                    : { ...item, enviadoCozinha: true, enviadoCozinhaEm: new Date().toISOString(), statusPreparo: "fila" }),
             };
         });
         return { comanda, itensEnviados };
     },
 
-    async encerrar(comandaId) {
+    async encerrar(comandaId, taxaAtiva) {
+        return atualizar(comandaId, (comanda) => {
+            const subtotal = comanda.itens.reduce((total, item) => total + item.quantidade * item.precoUnitario * 100, 0);
+            return {
+                ...comanda,
+                status: "encerrada",
+                encerradaEm: new Date().toISOString(),
+                taxaServicoAtiva: taxaAtiva === true,
+                taxaServicoCentavos: taxaAtiva === true ? Math.round(subtotal * 0.1) : 0,
+            };
+        });
+    },
+
+    async atualizarPreparo(comandaId, itemId, status) {
         return atualizar(comandaId, (comanda) => ({
             ...comanda,
-            status: "encerrada",
-            encerradaEm: new Date().toISOString(),
+            itens: comanda.itens.map((item) => item.id === itemId ? { ...item, statusPreparo: status } : item),
         }));
     },
 };

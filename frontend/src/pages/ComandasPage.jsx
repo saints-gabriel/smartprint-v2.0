@@ -46,9 +46,10 @@ function ComandasPage() {
             onAdicionarItem={adicionarItem}
             onRemoverItem={removerItem}
             onEnviarCozinha={enviarCozinha}
-            onEncerrarConta={async (id) => {
-              const encerrada = await encerrarConta(id)
+            onEncerrarConta={async (id, taxaAtiva) => {
+              const encerrada = await encerrarConta(id, taxaAtiva)
               if (encerrada) setSelecionadaId(null)
+              return encerrada
             }}
           />
         ) : (

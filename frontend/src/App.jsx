@@ -1,10 +1,10 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Login from './pages/Login.jsx' // ou './pages/Login/Login.jsx' dependendo da sua pasta
 import ComandasPage from './pages/ComandasPage.jsx'
-import AdminPage from './pages/AdminPage.jsx'
 import GerentePage from './pages/GerentePage.jsx'
 import CozinhaPage from './pages/CozinhaPage.jsx' 
 import CaixaPage from './pages/CaixaPage.jsx'
+import ReservasPage from './pages/ReservasPage.jsx'
 import { CONFIG, DESTINOS } from './services/authConfig.js'
 
 const PERFIS_POR_ROTA = {
@@ -41,6 +41,7 @@ function App() {
       <Routes>
         {/* Rota inicial carrega a tela de Login */}
         <Route path="/" element={<Login />} />
+        <Route path="/reservas" element={<ReservasPage />} />
 
         {/* Rotas dos perfis do SmartPrint */}
         <Route
@@ -50,10 +51,6 @@ function App() {
         <Route
           path="/cozinha"
           element={<RotaProtegida perfisPermitidos={PERFIS_POR_ROTA.cozinha}><CozinhaPage /></RotaProtegida>}
-        />
-        <Route
-          path="/admin/painel"
-          element={<RotaProtegida perfisPermitidos={PERFIS_POR_ROTA.admin}><AdminPage /></RotaProtegida>}
         />
         <Route
           path="/gerente/painel"
